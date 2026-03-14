@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Global Disaster Intelligence Dashboard — Demo</title>
+    <link href='https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css' rel='stylesheet' />
+    <!-- Inter font for improved readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/index-XIYOSzhP.css">
+    <style>
+      /* Demo override: increase base font-size so the built CSS appears larger when opened directly */
+      html { font-size: 112.5%; } /* ~18px */
+      body { line-height: 1.6; }
+    </style>
+
+    <!-- Demo fetch-mock: intercept API calls and return mock data so no backend is required -->
+    <script>
+      (function(){
+        const mockEvents = [
+          { id: 'evt1', title: 'M6.2 Earthquake — Japan', region: 'Japan', country: 'Japan', severity_label: 'High', severity_score: 8.5, lat: 36.2048, lon: 138.2529 },
+          { id: 'evt2', title: 'Wildfire — California', region: 'California, USA', country: 'USA', severity_label: 'Medium', severity_score: 5.2, lat: 36.7783, lon: -119.4179 },
+          { id: 'evt3', title: 'Floods — Bangladesh', region: 'Bangladesh', country: 'Bangladesh', severity_label: 'High', severity_score: 7.1, lat: 23.6850, lon: 90.3563 }
+        ];
+
+        const agentResponse = {
+          summary: 'Demo summary: 3 active events. High severity in Japan and Bangladesh; ongoing wildfire in California.',
+          related_events: mockEvents
+        };
+
+        // Patch fetch to return mock data for /api endpoints used by the app
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = async function(input, init){
+          try {
+            const url = (typeof input === 'string') ? input : (input && input.url) || '';
+            if (url.startsWith('/api/events')) {
+              return new Response(JSON.stringify({ events: mockEvents }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            }
+            if (url.startsWith('/api/agent/query')) {
+              return new Response(JSON.stringify(agentResponse), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            }
+          } catch(e) {
+            console.error('demo fetch-mock error', e);
+          }
+          return originalFetch(input, init);
+        };
+
+        // Expose mock data for other scripts / debugging
+        window.__DEMO_MOCKS = { events: mockEvents, agent: agentResponse };
+      })();
+    </script>
+
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="assets/index-CAboBnID.js"></script>
+  </body>
+</html>
